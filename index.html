@@ -90,7 +90,7 @@ footer{background:var(--sky);padding:30px 6vw;display:flex;flex-wrap:wrap;gap:12
 const chapters=[
  {n:1,t:"Exploding Dots",d:"Watch dots explode and move to the next box to build numbers.",b:["Try different exploding rules","Read the code each number makes"],url:"https://exploding-dots.vercel.app/"},
  {n:2,t:"Golomb's Ruler",d:"Place marks on a ruler so that no distance repeats.",b:["Check every pair of marks","Spot and fix repeated distances"],url:"https://golomb-ruler.vercel.app/"},
- {n:3,t:"Calendar Puzzle",d:"Fit the pieces so that only the chosen date stays uncovered.",b:["Turn and flip each piece","Solve for a new date"],url:""}
+ {n:3,t:"Calendar Puzzle",d:"Fit the pieces so that only the chosen date stays uncovered.",b:["Turn and flip each piece","Solve for a new date"],url:"https://calendar-puzzle-live.vercel.app/"}
 ];
 const box=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${f}" stroke="#1c4155" stroke-width="2"/>`;
 const dot=(x,y,i)=>`<circle class="move" style="animation-delay:${i*.3}s" cx="${x}" cy="${y}" r="9" fill="#ee709d" stroke="#1c4155" stroke-width="2"/>`;
