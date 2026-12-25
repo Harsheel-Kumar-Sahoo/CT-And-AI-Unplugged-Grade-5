@@ -90,19 +90,32 @@ footer{background:var(--sky);padding:30px 6vw;display:flex;flex-wrap:wrap;gap:12
 const chapters=[
  {n:1,t:"Exploding Dots",d:"Watch dots explode and move to the next box to build numbers.",b:["Try different exploding rules","Read the code each number makes"],url:"https://exploding-dots.vercel.app/"},
  {n:2,t:"Golomb's Ruler",d:"Place marks on a ruler so that no distance repeats.",b:["Check every pair of marks","Spot and fix repeated distances"],url:"https://golomb-ruler.vercel.app/"},
- {n:3,t:"Calendar Puzzle",d:"Fit the pieces so that only the chosen date stays uncovered.",b:["Turn and flip each piece","Solve for a new date"],url:"https://calendar-puzzle-live.vercel.app/"}
+ {n:3,t:"Calendar Puzzle",d:"Fit the pieces so that only the chosen date stays uncovered.",b:["Turn and flip each piece","Solve for a new date"],url:"https://calendar-puzzle-live.vercel.app/"},
+ {n:4,t:"Number Puzzle",d:"Get from START to END. The number you stand on tells you how far to move.",b:["Find a route and try other turns","Program it with forward and turn commands"],url:""},
+ {n:5,t:"13 Sheep",d:"Roll the die and draw fences to protect your sheep before the wolf arrives.",b:["Turn each fence to fit","Compare plans made from the same rolls"],url:""},
+ {n:6,t:"Sorting Six Numbers",d:"Compare two numbers at a time until all six are in order.",b:["Smaller takes blue, bigger takes orange","See which pairs can compare together"],url:""}
 ];
 const box=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${f}" stroke="#1c4155" stroke-width="2"/>`;
 const dot=(x,y,i)=>`<circle class="move" style="animation-delay:${i*.3}s" cx="${x}" cy="${y}" r="9" fill="#ee709d" stroke="#1c4155" stroke-width="2"/>`;
+const label=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle">${s}</text>`;
+const line=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const sheep=(x,y)=>`<g stroke="#1c4155" stroke-width="2"><ellipse cx="${x}" cy="${y}" rx="12" ry="9" fill="#fff"/><circle cx="${x+10}" cy="${y-3}" r="5" fill="#1c4155"/><path d="M${x-6} ${y+9}v5M${x+4} ${y+9}v5"/></g>`;
 const art=[
  [0,1,2].map(i=>box(24+i*66,30,60,66,"#fff")).join("")+dot(186,50,0)+dot(186,76,1)+dot(120,63,2),
  box(16,48,208,36,"#f6d94c")+[0,1,4,6].map((m,i)=>`<g class="move" style="animation-delay:${i*.3}s"><path d="M${30+m*30} 36V68" stroke="#1c4155" stroke-width="5"/><text x="${30+m*30}" y="104" text-anchor="middle">${m}</text></g>`).join(""),
- Array.from({length:21},(_,i)=>{const x=50+(i%7)*20,y=20+Math.floor(i/7)*28,c=["#5bc0db","#c1d037","#f6d94c"][Math.floor(i/7)];return i===10?box(x,y,20,28,"#fff")+`<text class="move" x="${x+10}" y="${y+19}" text-anchor="middle">11</text>`:box(x,y,20,28,c)}).join("")
+ Array.from({length:21},(_,i)=>{const x=50+(i%7)*20,y=20+Math.floor(i/7)*28,c=["#5bc0db","#c1d037","#f6d94c"][Math.floor(i/7)];return i===10?box(x,y,20,28,"#fff")+`<text class="move" x="${x+10}" y="${y+19}" text-anchor="middle">11</text>`:box(x,y,20,28,c)}).join(""),
+ // Number Puzzle: the 4 by 4 maze from the chapter
+ [2,2,1,2,3,3,3,2,1,2,1,4,4,1,3,0].map((v,i)=>{const x=64+(i%4)*28,y=4+Math.floor(i/4)*28;return box(x,y,28,28,i===0?"#c1d037":i===15?"#5bc0db":"#fff")+label(x+14,y+19,v)}).join("")+dot(34,18,0)+label(34,46,"START")+label(206,108,"END"),
+ // 13 Sheep: fence posts, sheep and a roll of 1
+ Array.from({length:20},(_,i)=>`<circle cx="${40+(i%5)*32}" cy="${12+Math.floor(i/5)*32}" r="3"/>`).join("")+sheep(56,28)+sheep(120,92)+sheep(152,60)+line("M72 12H40V44H72","#1c4155",4)+`<g class="move">${box(190,42,34,34,"#fff")}<circle cx="207" cy="59" r="4"/></g>`,
+ // Sorting: one comparison, smaller goes blue and bigger goes orange
+ line("M70 100L104 72M170 100L136 72","#ee709d")+line("M104 48L70 22","#5bc0db",4)+line("M136 48L170 22","#e8751a",4)+box(78,46,84,28,"#f6d94c")+`<path d="M120 46V74" stroke="#1c4155" stroke-width="2"/>`+label(99,65,5)+label(141,65,2)+[[70,100,5,0],[170,100,2,1],[70,20,2,2],[170,20,5,3]].map(([x,y,v,i])=>`<g class="move" style="animation-delay:${i*.3}s"><circle cx="${x}" cy="${y}" r="14" fill="#fff" stroke="#1c4155" stroke-width="2"/>${label(x,y+5,v)}</g>`).join("")
 ];
 const colours=[["#e3f4fa","#5bc0db"],["#f6f9d6","#c1d037"],["#fde8f1","#ee709d"]];
 const grid=document.getElementById("grid");
 chapters.forEach((c,i)=>{
- grid.insertAdjacentHTML("beforeend",`<article class="card" style="--bg:${colours[i][0]};--accent:${colours[i][1]}">
+ const [bg,accent]=colours[i%colours.length];
+ grid.insertAdjacentHTML("beforeend",`<article class="card" style="--bg:${bg};--accent:${accent}">
  <div class="pic" aria-hidden="true"><svg viewBox="0 0 240 120">${art[i]}</svg><span class="num">${c.n}</span></div>
  <h3>${c.t}</h3><p>${c.d}</p><ul>${c.b.map(x=>`<li>${x}</li>`).join("")}</ul>
  <div class="foot">${c.url?`<a class="btn" href="${c.url}" target="_blank" rel="noopener" aria-label="Explore ${c.t}">Explore</a>`:`<a class="btn" aria-disabled="true">Coming soon</a>`}</div></article>`);
